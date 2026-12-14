@@ -1,0 +1,17 @@
+{
+  "name": "pointe-etangs-ixelles-3d",
+  "version": "1.0.0",
+  "description": "Reconstitution 3D explorable style Google Maps de la pointe des anciens étangs d'Ixelles au XVIIIe siècle",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5178",
+    "build": "vite build",
+    "preview": "vite preview --port 5178"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
