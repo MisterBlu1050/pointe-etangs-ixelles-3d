@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pointe des Étangs d'Ixelles · XVIIIe s. — Carte 3D Explorable</title>
+    <script type="module" crossorigin src="./assets/index-DJhV0cgN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-AIz18wXj.css">
+  </head>
+  <body>
+    <div id="canvas-wrap"></div>
+
+    <!-- Optional semi-transparent reference overlay for direct comparison -->
+    <div id="compare-overlay" class="hidden">
+      <img id="compare-overlay-img" alt="Vue source historique" />
+    </div>
+
+    <!-- Floating 3D Landmark Pins layer -->
+    <div id="pins-layer"></div>
+
+    <!-- TOP-LEFT GOOGLE MAPS SEARCH & QUICK-JUMP BAR -->
+    <header class="gm-topbar">
+      <div class="gm-search-card">
+        <div class="gm-brand-dot" title="Carte Historique 3D">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#ea4335"/>
+            <circle cx="12" cy="9" r="2.6" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="gm-title-block">
+          <div class="gm-title">Pointe des Étangs d'Ixelles · XVIIIe s.</div>
+          <div class="gm-subtitle">Reconstitution 3D interactive · Place Sainte-Croix / Flagey</div>
+        </div>
+        <button id="btn-toggle-pins" class="gm-icon-btn active" title="Afficher/Masquer les repères 3D">
+          Repères
+        </button>
+      </div>
+
+      <nav class="gm-chips" id="viewpoint-chips" aria-label="Points de vue"></nav>
+    </header>
+
+    <!-- LEFT GOOGLE MAPS PLACE INFO PANEL -->
+    <aside id="info-panel" class="gm-info-panel">
+      <button id="btn-close-info" class="gm-close-btn" title="Fermer">✕</button>
+      <div id="info-ref-wrap" class="gm-ref-wrap hidden">
+        <img id="info-ref-img" alt="Vue historique de référence" />
+        <span class="gm-ref-badge">Vue source XVIIIe</span>
+      </div>
+      <div class="gm-info-body">
+        <div id="info-subtitle" class="gm-info-cat"></div>
+        <h2 id="info-title"></h2>
+        <p id="info-desc"></p>
+
+        <div id="compare-controls" class="gm-compare-box hidden">
+          <div class="gm-compare-row">
+            <label for="compare-slider">Superposer la vue source</label>
+            <span id="compare-pct">0%</span>
+          </div>
+          <input id="compare-slider" type="range" min="0" max="85" value="0" />
+        </div>
+
+        <div class="gm-info-actions">
+          <button id="btn-fly-street" class="gm-primary-btn">Vue Street View</button>
+          <button id="btn-fly-aerial" class="gm-secondary-btn">Vue 3D Aérienne</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- BOTTOM-LEFT GOOGLE MAPS INTERACTIVE MINI-MAP -->
+    <div class="gm-minimap-card">
+      <div class="gm-minimap-header">
+        <span>Carte · Cliquez pour vous déplacer</span>
+        <span class="gm-minimap-legend">● Vues 1-3</span>
+      </div>
+      <canvas id="minimap-canvas" width="224" height="176"></canvas>
+    </div>
+
+    <!-- BOTTOM-CENTER CONTROLS HINT -->
+    <div class="gm-hint-bar" id="controls-hint">
+      <span><strong>Clic gauche</strong> : Déplacer</span>
+      <span><strong>Clic droit / Shift+Glisser</strong> : Orbite 3D</span>
+      <span><strong>Molette</strong> : Zoom</span>
+      <span><strong>ZQSD / Flèches</strong> : Naviguer</span>
+    </div>
+
+    <!-- BOTTOM-RIGHT GOOGLE MAPS CONTROL STACK -->
+    <div class="gm-controls-stack">
+      <!-- Atmosphere quick switcher -->
+      <div class="gm-control-group">
+        <button id="btn-atmo" class="gm-ctrl-btn gm-ctrl-text" title="Changer la lumière / atmosphère">
+          ☁️ XVIIIe
+        </button>
+      </div>
+
+      <!-- Pegman Street View toggle -->
+      <div class="gm-control-group">
+        <button id="btn-pegman" class="gm-ctrl-btn gm-pegman-btn" title="Basculer Street View / Carte 3D">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="12" cy="5.5" r="2.5"/>
+            <path d="M9.5 9.5h5a1.5 1.5 0 0 1 1.5 1.5v4.5h-1.8V21h-4.4v-5.5H8V11a1.5 1.5 0 0 1 1.5-1.5z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 2D / 3D Tilt & Compass -->
+      <div class="gm-control-group">
+        <button id="btn-2d3d" class="gm-ctrl-btn gm-ctrl-bold" title="Basculer Plan 2D / Perspective 3D">
+          3D
+        </button>
+        <div class="gm-ctrl-divider"></div>
+        <button id="btn-compass" class="gm-ctrl-btn" title="Réorienter plein Nord">
+          <div id="compass-needle" class="gm-compass-needle">
+            <span class="n-tri"></span>
+            <span class="s-tri"></span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Zoom +/- -->
+      <div class="gm-control-group">
+        <button id="btn-zoom-in" class="gm-ctrl-btn gm-ctrl-bold" title="Zoom avant">+</button>
+        <div class="gm-ctrl-divider"></div>
+        <button id="btn-zoom-out" class="gm-ctrl-btn gm-ctrl-bold" title="Zoom arrière">−</button>
+      </div>
+    </div>
+
+  </body>
+</html>
